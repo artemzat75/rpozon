@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RP OZON</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"PT Sans",Arial,sans-serif;background:#e6e9ef;color:#191c22;-webkit-text-size-adjust:100%}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:#f2f3f7;position:relative;padding-bottom:80px}
+.screen{display:none}
+.screen.active{display:block}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+/* --- оверлей конца партии --- */
+.gov{position:fixed;inset:0;background:rgba(20,24,34,.55);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
+.govcard{background:#fff;border-radius:20px;padding:22px 20px;max-width:320px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.govt{font-size:20px;font-weight:800;color:#005bff}
+.govscore{font-size:16px;margin:10px 0 4px}
+.govearn{font-size:15px;font-weight:800;color:#1a9c4b;margin-bottom:14px;min-height:20px}
+/* --- модерация --- */
+.modinfo{font-size:12px;color:#5a6474;margin:4px 0 6px}
+#cloud-badge{position:fixed;top:4px;left:50%;transform:translateX(-50%);font-size:10px;color:#8a93a3;background:rgba(255,255,255,.9);border:1px solid #d7dce6;border-radius:8px;padding:2px 8px;z-index:60;display:none}
+/* --- топбар --- */
+.topbar{background:#005bff;color:#fff;padding:12px 14px 14px;position:sticky;top:0;z-index:5}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px}
+.logo small{font-weight:600;opacity:.85;font-size:12px;margin-left:6px}
+.searchrow{display:flex;gap:8px;margin-top:10px}
+.searchrow input{flex:1;border:none;border-radius:12px;padding:11px 12px;font-size:16px;outline:none}
+.magbtn{width:44px;height:42px;border:none;border-radius:12px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.magbtn:active{background:#dce9ff}
+.hint{font-size:13px;color:rgba(255,255,255,.9);margin-top:6px}
+/* --- чипы --- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:#fff;border:1.5px solid #d7dce6;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;color:#25324a;cursor:pointer;text-align:center;min-width:92px}
+.chip:active{background:#e3edff;border-color:#005bff}
+.chip.on{background:#005bff;color:#fff;border-color:#005bff}
+/* --- лента --- */
+.feed{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px}
+.pcard{background:#fff;border-radius:16px;padding:10px;cursor:pointer;border:1px solid transparent;transition:transform .15s}
+.pcard:active{transform:scale(.97)}
+.ptile{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:54px;background:#f3f6fb;border-radius:12px}
+.ptitle{font-size:13.5px;line-height:1.25;margin:7px 2px 3px;max-height:3.7em;overflow:hidden}
+.pprice{font-weight:800;font-size:17px;margin:2px}
+.pprice del{color:#a2a9b6;font-weight:500;font-size:13px;margin-right:5px}
+.pshop{color:#8a93a3;font-size:12px;margin:2px}
+.badge-sale{display:inline-block;background:#ffe3e3;color:#d32828;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;margin-top:4px}
+.badge-abroad{display:inline-block;background:#e8f4ff;color:#0060c9;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;margin:4px 4px 0 0}
+/* --- страницы --- */
+.pagehead{background:#005bff;color:#fff;padding:14px 16px}
+.pagehead h2{margin:0;font-size:20px}
+.pagehead p{margin:5px 0 0;font-size:13.5px;opacity:.9}
+.body{padding:14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:16px}
+label{display:block;font-size:13px;font-weight:700;color:#5a6474;margin:12px 0 5px}
+input.f,select.f,textarea.f{width:100%;border:1.5px solid #d7dce6;border-radius:12px;padding:11px 12px;font-size:15px;outline:none;background:#fff}
+input.f:focus,textarea.f:focus,select.f:focus{border-color:#005bff}
+.note{font-size:12px;color:#8a93a3;margin-top:4px}
+.btn{display:block;width:100%;background:#005bff;color:#fff;border:none;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}
+.btn:active{background:#0046c0}
+.btn.gray{background:#eef1f6;color:#33404f}
+.btn.red{background:#fff;color:#d32828;border:1.5px solid #f3c3c3}
+.msg{margin-top:10px;font-size:14px;font-weight:700}
+.msg.err{color:#d32828}
+.msg.ok{color:#0a8f3c}
+/* --- нижняя навигация --- */
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #e3e6ec;display:flex;z-index:10}
+.bottomnav button{flex:1;padding:9px 0 11px;background:none;border:none;font-size:12px;font-weight:700;color:#6b7280;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.bottomnav button.on{color:#005bff}
+/* --- карточка товара --- */
+.bigtile{aspect-ratio:1.35;display:flex;align-items:center;justify-content:center;font-size:110px;background:#fff;border-radius:16px}
+.pricebig{font-size:26px;font-weight:800}
+.salebox{background:#fff1f1;border:1px solid #ffd4d4;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;color:#c22}
+.shoprow{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:700}
+.avatar{width:38px;height:38px;border-radius:50%;background:#005bff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:0 0 auto}
+.crown{font-size:17px}
+.orderbtn{position:sticky;bottom:70px;margin:12px 14px;width:calc(100% - 28px);background:#005bff;color:#fff;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,91,255,.35)}
+.orderbtn:disabled{background:#b8c6e6;box-shadow:none}
+.tabs{display:flex;gap:8px;margin:14px 0 10px}
+.tab{flex:1;padding:10px;border:1.5px solid #d7dce6;background:#fff;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
+.tab.on{border-color:#005bff;color:#005bff;background:#eef4ff}
+.tabbody{white-space:pre-wrap;font-size:14.5px;line-height:1.45;color:#333}
+/* --- талон заказа --- */
+.ticket{border:1.5px dashed #9db4e8;border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#f7faff}
+.ticket .tstat{font-size:12.5px;font-weight:800;border-radius:8px;padding:2px 8px;display:inline-block}
+.tstat.run{background:#e8f4ff;color:#0060c9}
+.tstat.done{background:#e5f7ec;color:#0a8f3c}
+/* --- премиум --- */
+.premhead{text-align:center;background:linear-gradient(135deg,#1b2a55,#005bff);color:#fff;border-radius:16px;padding:22px 14px;margin-bottom:12px}
+.premhead .crownbig{font-size:46px}
+/* --- игра --- */
+.gamegrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;background:#20263a;border-radius:12px;padding:6px;max-width:340px;margin:0 auto}
+.gcell{aspect-ratio:1;border-radius:6px;background:#2b3252}
+.gcell.sel{outline:2px solid #fff}
+.gcell.full{filter:brightness(1.35)}
+.gcell.hoverbad{outline:2px solid #ff5a5a}
+.tray{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.piece{background:#2b3252;border-radius:10px;padding:6px;cursor:pointer;display:inline-grid;gap:2px}
+.piece.on{background:#3d466f;outline:2px solid #7fd1ff}
+.piece .pc{width:16px;height:16px;border-radius:4px}
+.scorebar{display:flex;justify-content:space-between;font-weight:800;font-size:15px;padding:0 4px 8px}
+/* --- модеры --- */
+.modrow{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eef1f6;flex-wrap:wrap}
+.modrow .nm{font-weight:700;flex:1;min-width:120px}
+.mini{border:1.5px solid #d7dce6;background:#fff;border-radius:10px;padding:6px 9px;font-size:13px;font-weight:700;cursor:pointer}
+.mini.on{background:#005bff;color:#fff;border-color:#005bff}
+.mini.warn{color:#d32828;border-color:#f3c3c3}
+.regwrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:26px}
+.reglogo{font-size:34px;font-weight:800;color:#005bff;text-align:center}
+.regsub{text-align:center;color:#8a93a3;font-size:14px;margin:4px 0 18px}
+.balance{font-size:20px;font-weight:800}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.ptile img,.bigtile img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.mypic{width:42px;height:42px;border-radius:10px;object-fit:cover}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="cloud-badge"></div>
+
+<!-- РЕГИСТРАЦИЯ -->
+<section id="s-register" class="screen active">
+  <div class="regwrap">
+    <div class="reglogo">RP OZON</div>
+    <div class="regsub">Маркетплейс для рп-чата. Регистрация сохраняется навсегда.</div>
+    <div class="card">
+      <label>Ник</label>
+      <input class="f" id="reg-nick" maxlength="24" placeholder="Придумай ник">
+      <label>Пол</label>
+      <select class="f" id="reg-gender">
+        <option value="муж">Мужской</option>
+        <option value="жен">Женский</option>
+        <option value="другой">Другой</option>
+      </select>
+      <label>Код (необязательно)</label>
+      <input class="f" id="reg-code" placeholder="Код создателя, если он у тебя есть">
+      <div class="note">Это поле необязательно. Обычным людям код не нужен.</div>
+      <button class="btn" id="reg-go">Зарегистрироваться</button>
+      <div class="msg" id="reg-msg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ГЛАВНАЯ -->
+<section id="s-main" class="screen">
+  <div class="topbar">
+    <div class="logo">RP OZON</div>
+    <div class="searchrow">
+      <input id="search-inp" placeholder="Искать на RP OZON">
+      <button class="magbtn" id="search-go" title="Поиск" aria-label="Поиск">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#005bff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+      </button>
+    </div>
+    <div class="hint">Лупа — это поиск. Нажми на неё, чтобы найти товары.</div>
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip" data-chip="abroad">🌍 Из-за рубежа</button>
+    <button class="chip" data-chip="pvz">📍 ПВЗ</button>
+    <button class="chip" data-chip="premium">👑 Premium</button>
+    <button class="chip" data-chip="earn">💰 Заработать деньги</button>
+    <button class="chip" data-chip="sell">🏪 Стать продавцом</button>
+  </div>
+  <div class="feed" id="feed"></div>
+</section>
+
+<!-- ПВЗ -->
+<section id="s-pvz" class="screen">
+  <div class="pagehead"><h2>Пункт выдачи заказов</h2><p>Твой выбранный ПВЗ</p></div>
+  <div class="body">
+    <div class="card">
+      <h3>📍 ПВЗ RP OZON</h3>
+      <div style="font-size:16px;font-weight:700">ул. Коммунистическая, д. 6</div>
+      <div class="note" style="margin-top:8px">Все заказы с этого сайта приезжают сюда. Забирай их в разделе «Я».</div>
+    </div>
+  </div>
+</section>
+
+<!-- PREMIUM -->
+<section id="s-premium" class="screen">
+  <div class="pagehead"><h2>RP OZON PREMIUM</h2></div>
+  <div class="body">
+    <div class="premhead">
+      <div class="crownbig">👑</div>
+      <div style="font-size:21px;font-weight:800;margin-top:6px">RP OZON PREMIUM</div>
+    </div>
+    <div class="card">
+      <h3>Что доступно в озон Premium?</h3>
+      <ul style="margin:0;padding-left:20px;line-height:1.7;font-size:14.5px">
+        <li>Скидка −200 ₽ на каждый товар</li>
+        <li>Бесплатные отзывы</li>
+        <li>Быстрая доставка</li>
+        <li>Зарабатывая деньги в игре, получаешь +15 ₽</li>
+      </ul>
+      <button class="btn" id="buy-premium">Оформить за 5 000 ₽</button>
+      <div class="msg" id="prem-msg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ИГРА -->
+<section id="s-game" class="screen">
+  <div class="pagehead"><h2>Блок Баст</h2><p>Собирай линии — зарабатывай рубли. Игры с наградой за день: <span id="game-left"></span></p></div>
+  <div class="body">
+    <div class="scorebar"><span>Счёт: <span id="g-score">0</span></span><span>Рублей за партию: <span id="g-money">0</span></span></div>
+    <div style="background:#eef7ee;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <span style="font-weight:800">Счёт Блок Баста: <span id="g-pot">0</span> ₽</span>
+      <button class="btn" id="g-claim" style="width:auto;margin:0;padding:8px 16px">💰 Забрать счёт</button>
+    </div>
+    <div class="gamegrid" id="g-grid"></div>
+    <div class="tray" id="g-tray"></div>
+    <div class="msg" id="g-msg"></div>
+    <button class="btn gray" id="g-restart">Начать заново</button>
+    <div class="gov" id="g-over" style="display:none">
+      <div class="govcard">
+        <div class="govt">🎉 Партия окончена!</div>
+        <div class="govscore">Счёт: <b id="go-score">0</b></div>
+        <div class="govearn" id="go-earn"></div>
+        <button class="btn" id="go-new">Новая партия</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- СТАТЬ ПРОДАВЦОМ -->
+<section id="s-sellerentry" class="screen">
+  <div class="pagehead"><h2>Озон продавец</h2><p>Зарабатывайте, продавайте товары</p></div>
+  <div class="body">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Продавец RP OZON</h3>
+        <button class="btn" id="seller-enter" style="width:auto;margin:0;padding:10px 22px">Зайти</button>
+      </div>
+      <p style="font-size:14px;line-height:1.5;color:#5a6474">Чтобы стать продавцом, заплати 10 ₽ на счёт сайта. Дни на сайте не нужны — копи рубли в Блок Басте и забирай счёт на баланс.</p>
+      <div style="background:#eef4ff;border-radius:12px;padding:12px 14px;font-weight:800" id="seller-days"></div>
+    </div>
+    <div class="card" id="seller-form" style="display:none">
+      <h3>Регистрация магазина</h3>
+      <label>Имя магазина</label>
+      <input class="f" id="shop-name" maxlength="30" placeholder="Например: Мир игрушек">
+      <label>Вид</label>
+      <select class="f" id="shop-type"><option>ООО</option><option>Обычный продавец</option></select>
+      <button class="btn" id="shop-done">Готово</button>
+      <div class="msg" id="shop-msg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- КАБИНЕТ ПРОДАВЦА -->
+<section id="s-sellercab" class="screen">
+  <div class="pagehead"><h2 id="sc-title">Магазин</h2><p id="sc-sub"></p></div>
+  <div class="body">
+    <div class="card">
+      <div class="balance" id="sc-balance"></div>
+      <div class="note" id="sc-balance-note"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="sc-new" style="margin:0">＋ Новый товар</button>
+        <button class="btn gray" id="sc-mygoods" style="margin:0;flex:1">Мои товары</button>
+      </div>
+    </div>
+    <div class="card" id="sc-newform" style="display:none">
+      <h3>Новый товар</h3>
+      <label>Название</label>
+      <input class="f" id="np-title" maxlength="60">
+      <label>Картинка товара (смайлик)</label>
+      <select class="f" id="np-emoji"></select>
+      <label>Своя картинка (по желанию)</label>
+      <input class="f" id="np-file" type="file" accept="image/*">
+      <div class="note">Можно загрузить свою картинку — она заменит смайлик. Не хочешь — оставь смайлик.</div>
+      <label>Описание</label>
+      <textarea class="f" id="np-desc" rows="3" maxlength="500"></textarea>
+      <label>Характеристика</label>
+      <textarea class="f" id="np-spec" rows="4" maxlength="800" placeholder="Цвет: синий&#10;Материал: пластик&#10;Вес: 500 г"></textarea>
+      <div class="note">Заполняй характеристику, как в настоящем Озоне — строчка за строчкой.</div>
+      <label>Цена, ₽ (не больше 2 000 000)</label>
+      <input class="f" id="np-price" type="number" min="1" max="2000000">
+      <label>Сколько товара есть на складе, шт (не больше 1000)</label>
+      <input class="f" id="np-stock" type="number" min="1" max="1000">
+      <label>Сколько дней товар будет ехать (если больше 25 — автоматически «из-за рубежа»)</label>
+      <input class="f" id="np-days" type="number" min="1" max="60">
+      <label>Распродажа: дней до конца (необязательно)</label>
+      <input class="f" id="np-sale" type="number" min="1" max="365" placeholder="Например: 5">
+      <button class="btn" id="np-publish">Опубликовать</button>
+      <div class="msg" id="np-msg"></div>
+    </div>
+    <div class="card" id="sc-goods" style="display:none">
+      <h3>Мои товары</h3>
+      <div id="sc-goods-list"></div>
+    </div>
+    <div class="card">
+      <h3>Мои заказы</h3>
+      <div id="sc-orders"></div>
+    </div>
+    <button class="btn red" id="sc-quit">Выйти из продавцов</button>
+    <button class="btn gray" id="sc-open-usercab" style="display:none">Кабинет «Я»</button>
+    <div class="card" id="sc-modercard" style="display:none">
+      <h3>🛡 Панель создателя</h3>
+      <button class="btn gray" id="sc-open-moder" style="margin:0">Открыть модерацию</button>
+      <div class="note">Короны, галочки и баны — как в кабинете «Я».</div>
+    </div>
+    <div class="msg" id="sc-msg"></div>
+  </div>
+</section>
+
+<!-- КАБИНЕТ «Я» -->
+<section id="s-usercab" class="screen">
+  <div class="pagehead"><h2>Я</h2><p id="uc-sub"></p></div>
+  <div class="body">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" id="uc-ava"></div>
+        <div>
+          <div style="font-weight:800;font-size:16px" id="uc-nick"></div>
+          <div class="note" id="uc-info"></div>
+        </div>
+      </div>
+      <div class="balance" id="uc-balance" style="margin-top:10px"></div>
+      <div class="note" id="uc-badges"></div>
+    </div>
+    <div class="card">
+      <h3>Мои заказы</h3>
+      <div id="uc-orders"></div>
+    </div>
+    <div class="card" id="uc-modercard" style="display:none">
+      <h3>🛡 Панель создателя</h3>
+      <button class="btn gray" id="uc-open-moder" style="margin:0">Открыть модерацию</button>
+    </div>
+    <button class="btn red" id="uc-logout">Выйти</button>
+    <div class="note">Выход из профиля. Товары и заказы останутся — вернёшься под своим ником.</div>
+  </div>
+</section>
+
+<!-- МОДЕРАЦИЯ -->
+<section id="s-moder" class="screen">
+  <div class="pagehead"><h2>Панель создателя</h2><p>Короны, галочки и баны</p></div>
+  <div class="body">
+    <div class="card"><h3>Магазины</h3><div id="mod-shops"></div></div>
+    <div class="card"><h3>Пользователи</h3><div id="mod-users"></div></div>
+    <div class="card"><h3>Товары</h3><div id="mod-goods"></div></div>
+  </div>
+</section>
+
+<!-- КАРТОЧКА ТОВАРА -->
+<section id="s-product" class="screen">
+  <div class="body" id="pr-body"></div>
+</section>
+
+<nav class="bottomnav" id="bottomnav" style="display:none">
+  <button id="nav-home">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+    Главная
+  </button>
+  <button id="nav-me">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
+    <span id="nav-me-label">Я</span>
+  </button>
+</nav>
+
+</div>
+<script>
+'use strict';
+const CODE = 'artemka-2016';
+const EMOJIS = ['📦','🧱','🎮','📱','🎧','👕','👟','🍫','🧸','🚗','🔧','🖥️','📺','💡','🪴','🕶️','📕','⚽','🍕','🧃','🪑','🎁','🖨️','🧩'];
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const DAY = 24*60*60*1000;
+const SELLER_FEE = 13000;
+
+/* ---------- база ---------- */
+function emptyDB(){return {users:{},shops:{},products:[],orders:[],reviews:[],session:null};}
+let db;
+try{ db = JSON.parse(localStorage.getItem('rpozon')) || emptyDB(); }catch(e){ db = emptyDB(); }
+/* ===== CLOUD: общая Лента между устройствами =====
+   Чтобы включить: зарегистрируйся на jsonbin.io, создай Bin,
+   впиши ниже его ссылку и секретный ключ (раздел API Keys).
+   Пока стоит текст «СЮДА ВСТАВЬ» — сайт работает как обычно. */
+const BIN_URL = "СЮДА ВСТАВЬ_ССЫЛКУ_НА_BIN";   // пример: https://api.jsonbin.io/v3/b/6758a1c2e41b4d34
+const BIN_KEY = "СЮДА ВСТАВЬ_СЕКРЕТНЫЙ_КЛЮЧ";  // пример: $2a$10$....
+function cloudOn(){ return BIN_URL.indexOf("СЮДА") < 0 && BIN_KEY.indexOf("СЮДА") < 0; }
+let cloudTimer = null;
+function cloudPush(){
+  if(!cloudOn()) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(async ()=>{
+    try{
+      await fetch(BIN_URL.replace(/\/latest$/,''), {
+        method:'PUT',
+        headers:{'Content-Type':'application/json','X-Master-Key':BIN_KEY},
+        body: JSON.stringify({products: db.products, shops: db.shops, users: db.users})
+      });
+      cloudBadge('Облако: сохранено');
+    }catch(e){ cloudBadge('Облако: нет связи'); }
+  }, 900);
+}
+async function cloudPull(){
+  if(!cloudOn()) return;
+  cloudBadge('Облако: синхронизация…');
+  try{
+    const r = await fetch(BIN_URL, {headers:{'X-Master-Key':BIN_KEY}});
+    const d = await r.json();
+    const rec = d && d.record;
+    if(rec && Array.isArray(rec.products)){
+      db.products = rec.products;
+      db.shops = rec.shops || {};
+      db.users = rec.users || {};
+      save();
+    }
+    cloudBadge('Облако: готово');
+  }catch(e){ cloudBadge('Облако: нет связи'); }
+}
+function cloudBadge(t){
+  const el = document.getElementById('cloud-badge');
+  if(!el) return;
+  el.textContent = t;
+  el.style.display = cloudOn() ? 'block' : 'none';
+}
+function save(){ localStorage.setItem('rpozon', JSON.stringify(db)); cloudPush(); }
+(function normalizePrices(){
+  let changed = false;
+  db.products.forEach(p=>{
+    const pr = toNum(p.price);
+    if(isFinite(pr) && typeof p.price !== 'number'){ p.price = pr; changed = true; }
+  });
+  if(changed) save();
+})();
+
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(); }
+let pickedImg = null;
+function tileHTML(p, cls){
+  if(p.img) return '<img class="'+cls+'" src="'+p.img+'" alt="">';
+  return p.emoji;
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmt(n){ const num = Number(n); return isFinite(num) ? num.toLocaleString('ru-RU') : String(n==null?'':n); }
+function fmtDate(ts){ const d=new Date(ts); return d.getDate()+' '+MONTHS[d.getMonth()]; }
+function me(){ return db.session ? db.users[db.session] : null; }
+function myShop(){ return db.session ? db.shops[db.session] : null; }
+function isCreator(){ const u=me(); return !!(u && u.creator); }
+
+/* ---------- демо-товары первого запуска ---------- */
+function seed(){
+  if(db.products.length || db.users['__system']) return;
+  db.users['__system'] = {gender:'—', creator:true, premium:true, balance:Infinity, visited:[], banned:false};
+  db.shops['__system'] = {name:'RP ozon', type:'ООО', crown:true, check:true, banned:false, balance:0};
+  const now = Date.now();
+  const demo = (emoji,title,desc,spec,price,stock,days,foreign,sale)=>{
+    return {id:'p'+now+'_'+Math.floor(Math.random()*1e6), sellerNick:'__system', emoji, title, desc, spec,
+      price, stock, deliveryDays:days, foreign, saleDays:sale, createdAt:now};
+  };
+  db.products.push(
+    demo('🧱','Лего «Спуск в бомбоубежище»','Конструктор-диорама: люк с лесенкой, подвальная комната и тайник. Отлично сочетается с любыми наборами.',
+      'Количество деталей: 312&#10;Материал: пластик&#10;Возраст: 6+&#10;Размер коробки: 35×26×7 см',634,12,2,false,5),
+    demo('🔧','Набор решёток вентиляции для диорам','Мелкая фурнитура: решётки, лючки и трубы для макетов убежищ и подвалов.',
+      'В наборе: 20 решёток&#10;Масштаб: 1:35&#10;Материал: ABS-пластик',320,40,1,false,7),
+    demo('🖨️','Настольный принтер для печати','Компактный принтер для домашних заданий и чертежей схем.',
+      'Тип: струйный&#10;Скорость: 20 стр/мин&#10;Интерфейс: USB, Wi-Fi',9990,5,3,false,10),
+    demo('🎮','Геймпад беспроводной','Геймпад с вибрацией — прямо как для твоих гонок и симуляторов.',
+      'Подключение: Bluetooth&#10;Время работы: 15 ч&#10;Совместимость: ПК, консоль',1890,18,4,false,null),
+    demo('🍫','Шоколад «Солёная карамель»','Плитка с солёной карамелью. Самое вкусное слово — карамель.',
+      'Вес: 90 г&#10;Состав: какао, карамель, соль',189,60,1,false,null),
+    demo('📱','Смартфон из-за рубежа','Смартфон ввозится из-за границы, доставка дольше обычной.',
+      'Память: 128 ГБ&#10;Экран: 6,5&#8243;&#10;Батарея: 5000 мАч',24990,7,30,true,null)
+  );
+  save();
+}
+
+/* ---------- маршруты ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+let currentProduct = null;
+function go(route){
+  if(!me()){ db.session=null; renderRegister(); show('s-register'); return; }
+  updateNav();
+  if(route==='main'){ feedFilter='all'; feedQuery=''; renderFeed(); show('s-main'); }
+  else if(route==='foreign'){ feedFilter='foreign'; renderFeed(); show('s-main'); }
+  else if(route==='pvz'){ show('s-pvz'); }
+  else if(route==='premium'){ renderPremium(); show('s-premium'); }
+  else if(route==='game'){ gameStart(); show('s-game'); }
+  else if(route==='sellerentry'){ renderSellerEntry(); show('s-sellerentry'); }
+  else if(route==='sellercab'){ renderSellerCab(); show('s-sellercab'); }
+  else if(route==='usercab'){ renderUserCab(); show('s-usercab'); }
+  else if(route==='moder'){ renderModer(); show('s-moder'); }
+  else if(route.indexOf('product:')===0){ currentProduct=route.slice(8); renderProduct(); show('s-product'); }
+}
+
+/* ---------- регистрация ---------- */
+function renderRegister(){ show('s-register'); document.getElementById('reg-msg').textContent=''; }
+function doRegister(nick, gender, code){
+  nick = String(nick||'').trim();
+  if(!nick) return {ok:false, msg:'Впиши ник.'};
+  if(db.users[nick]) return {ok:false, msg:'Такой ник уже занят.'};
+  const creator = String(code||'').trim() === CODE;
+  db.users[nick] = {gender: gender||'—', creator, premium:false, balance:0, visited:[todayStr()], banned:false};
+  if(creator){
+    db.shops[nick] = {name:'RP ozon', type:'ООО', crown:true, check:true, banned:false, balance:0};
+  }
+  db.session = nick; save();
+  go('main');
+  return {ok:true, creator};
+}
+document.getElementById('reg-go').addEventListener('click', ()=>{
+  const r = doRegister(document.getElementById('reg-nick').value,
+                       document.getElementById('reg-gender').value,
+                       document.getElementById('reg-code').value);
+  const m = document.getElementById('reg-msg');
+  if(!r.ok){ m.className='msg err'; m.textContent=r.msg; }
+});
+function dailyVisit(){
+  const u = me(); if(!u) return;
+  const t = todayStr();
+  if(u.visited.indexOf(t)===-1) u.visited.push(t);
+}
+function updateNav(){
+  const u = me();
+  document.getElementById('bottomnav').style.display = u ? 'flex' : 'none';
+  const isSeller = !!myShop();
+  document.getElementById('nav-me-label').textContent = isSeller ? 'Seller' : 'Я';
+}
+
+/* ---------- лента ---------- */
+let feedFilter='all', feedQuery='';
+function visibleProducts(){
+  return db.products.filter(p=>{
+    if(p.banned) return false;
+    if(p.stock<=0) return false;
+    if(p.saleDays && Date.now() > p.createdAt + p.saleDays*DAY) return false;
+    const sh = db.shops[p.sellerNick];
+    if(!sh || sh.banned) return false;
+    return true;
+  });
+}
+function renderFeed(){
+  let list = visibleProducts();
+  if(feedFilter==='foreign') list = list.filter(p=>p.foreign);
+  if(feedQuery){ const q=feedQuery.toLowerCase(); list = list.filter(p=>(p.title+' '+p.desc+' '+p.spec).toLowerCase().indexOf(q)!==-1); }
+  const feed = document.getElementById('feed');
+  if(!list.length){ feed.innerHTML='<div class="card" style="grid-column:1/-1;text-align:center;color:#8a93a3">Товаров не нашлось. Зайди позже или смените фильтр.</div>'; return; }
+  feed.innerHTML = list.map(p=>{
+    const sh = db.shops[p.sellerNick]||{};
+    const crowns = (sh.crown?'👑':'')+(sh.check?' ✔':'');
+    const sale = p.saleDays ? Math.max(0, Math.ceil((p.createdAt+p.saleDays*DAY - Date.now())/DAY)) : 0;
+    return '<div class="pcard" data-p="'+p.id+'">'
+      +'<div class="ptile">'+tileHTML(p,'ptile-img')+'</div>'
+      +'<div class="ptitle">'+esc(p.title)+'</div>'
+      +'<div class="pprice">'+fmt(p.price)+' ₽</div>'
+      +'<div class="pshop">'+esc(sh.name||'')+crowns+'</div>'
+      +(p.foreign?'<span class="badge-abroad">🌍 из-за рубежа</span>':'')
+      +(sale?'<span class="badge-sale">🔥 распродажа: '+sale+' дн.</span>':'')
+      +'</div>';
+  }).join('');
+  feed.querySelectorAll('.pcard').forEach(c=>c.addEventListener('click',()=>go('product:'+c.dataset.p)));
+}
+document.getElementById('search-go').addEventListener('click',()=>{
+  feedQuery = document.getElementById('search-inp').value.trim();
+  feedFilter='all'; renderFeed();
+});
+document.getElementById('search-inp').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('search-go').click(); });
+document.getElementById('chips').addEventListener('click',e=>{
+  const b = e.target.closest('.chip'); if(!b) return;
+  const c = b.dataset.chip;
+  if(c==='abroad') go('foreign');
+  else if(c==='earn') go('game');
+  else if(c==='sell') go('sellerentry');
+  else go(c);
+});
+
+/* ---------- premium ---------- */
+function renderPremium(){
+  const u = me();
+  const msg = document.getElementById('prem-msg');
+  const btn = document.getElementById('buy-premium');
+  if(u.premium){ btn.textContent='Premium уже оформлен ✔'; btn.disabled=true; msg.textContent=''; }
+  else { btn.textContent='Оформить за 5 000 ₽'; btn.disabled=false; msg.textContent=''; }
+}
+document.getElementById('buy-premium').addEventListener('click',()=>{
+  const u = me();
+  if(u.premium) return;
+  if(!isCreator()){
+    if(u.balance < 5000){ const m=document.getElementById('prem-msg'); m.className='msg err'; m.textContent='Не хватает денег. Заработай в игре «Блок Баст»!'; return; }
+    u.balance -= 5000;
+  }
+  u.premium = true; save(); renderPremium();
+  const m=document.getElementById('prem-msg'); m.className='msg ok'; m.textContent='Premium оформлен! 👑';
+});
+
+/* ---------- заработок: Блок Баст ---------- */
+const SHAPES = [
+  [[1]],[[1,1]],[[1,1,1]],[[1,1,1,1]],[[1,1,1,1,1]],
+  [[1],[1]],[[1],[1],[1]],[[1],[1],[1],[1]],[[1],[1],[1],[1],[1]],
+  [[1,1],[1,1]],[[1,1,1],[1,0,0]],[[1,1,1],[0,0,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],
+  [[1,1],[1,0]],[[1,1],[0,1]],[[1,0],[1,1]],[[0,1],[1,1]],
+  [[1,0],[0,1]],[[0,1],[1,0]],[[1,1,1],[1,1,1]]
+];
+const COLORS = ['#005bff','#ff5a5a','#ffb020','#0a8f3c','#8a3ffc','#00b8d9','#ff77a8'];
+const GS = 8;
+let grid, hand, gScore, gOver, selPiece;
+function gameStart(){
+  if(!me()) return;
+  grid = Array.from({length:GS},()=>Array(GS).fill(null));
+  hand = newHand(); gScore=0; gOver=false; selPiece=null;
+  const leftEl = document.getElementById('game-left');
+  const n = playsLeft();
+  leftEl.textContent = isCreator() ? 'бесконечно' : n+' из 10';
+  document.getElementById('g-msg').textContent='';
+  const ov = document.getElementById('g-over');
+  if(ov) ov.style.display = 'none';
+  updatePot();
+  drawGame();
+}
+document.getElementById('go-new').addEventListener('click',gameStart);
+function newHand(){
+  return Array.from({length:3},()=>{
+    const s = SHAPES[Math.floor(Math.random()*SHAPES.length)];
+    return {shape:s, color:COLORS[Math.floor(Math.random()*COLORS.length)], used:false};
+  });
+}
+function playsLeft(){
+  const u = me();
+  if(isCreator()) return 99;
+  if(u.playDate!==todayStr()){ return 10; }
+  return Math.max(0, 10-(u.playCount||0));
+}
+function canPlace(shape,r,c){
+  for(let i=0;i<shape.length;i++) for(let j=0;j<shape[i].length;j++){
+    if(!shape[i][j]) continue;
+    const R=r+i, C=c+j;
+    if(R>=GS||C>=GS||R<0||C<0) return false;
+    if(grid[R][C]) return false;
+  }
+  return true;
+}
+function anyFits(){
+  return hand.some(h=>{ if(h.used) return false;
+    for(let r=0;r<GS;r++) for(let c=0;c<GS;c++) if(canPlace(h.shape,r,c)) return true;
+    return false; });
+}
+function placePiece(pi,r,c){
+  if(gOver||hand[pi].used) return false;
+  const shape = hand[pi].shape;
+  if(!canPlace(shape,r,c)) return false;
+  for(let i=0;i<shape.length;i++) for(let j=0;j<shape[i].length;j++)
+    if(shape[i][j]) grid[r+i][c+j] = hand[pi].color;
+  hand[pi].used = true;
+  gScore += shape.flat().filter(Boolean).length;
+  // очистка линий
+  let lines=0;
+  for(let r=0;r<GS;r++) if(grid[r].every(v=>v)){ grid[r]=Array(GS).fill(null); lines++; }
+  for(let c=0;c<GS;c++){ let full=true; for(let r=0;r<GS;r++) if(!grid[r][c]) full=false; if(full){ for(let r=0;r<GS;r++) grid[r][c]=null; lines++; } }
+  if(lines) gScore += lines*10;
+  if(hand.every(h=>h.used)) hand = newHand();
+  if(!anyFits()) finishGame();
+  drawGame();
+  return true;
+}
+function finishGame(){
+  gOver = true;
+  const u = me(); if(!u) return;
+  let earned = 0;
+  if(playsLeft() > 0 && u.playDate!==todayStr()){
+    u.playDate = todayStr(); u.playCount = 0;
+  }
+  if(!isCreator() && playsLeft()>0){
+    earned = gScore + (u.premium?15:0);
+    u.playCount = (u.playCount||0)+1;
+    u.gamePot = (u.gamePot||0)+earned;
+  }
+  save();
+  const m = document.getElementById('g-msg');
+  let earnText = '';
+  if(isCreator()){ m.className='msg ok'; m.textContent='У создателя безлимитный счёт — рубли не начисляются.'; earnText='Рубли у создателя не начисляются.'; }
+  else if(earned>0){ m.className='msg ok'; m.textContent='Заработано '+earned+' ₽'+(u.premium?' (с бонусом Premium +15 ₽)':'')+' — они на счету Блок Баста. Нажми «💰 Забрать счёт», чтобы перевести их на баланс.'; earnText='Заработано: '+earned+' ₽'+(u.premium?' (Premium +15 ₽)':''); }
+  else { m.className='msg err'; m.textContent='Заработок за сегодня исчерпан (10 раз в день).'; earnText='Заработок за сегодня исчерпан (10 раз в день).'; }
+  document.getElementById('game-left').textContent = isCreator()?'бесконечно':playsLeft()+' из 10';
+  updatePot();
+  const ov = document.getElementById('g-over');
+  if(ov){ document.getElementById('go-score').textContent = gScore;
+    document.getElementById('go-earn').textContent = earnText;
+    ov.style.display = 'flex'; }
+}
+function updatePot(){
+  const u = me();
+  document.getElementById('g-pot').textContent = u ? fmt(u.gamePot||0) : '0';
+}
+document.getElementById('g-claim').addEventListener('click',()=>{
+  const u = me(); if(!u) return;
+  const m = document.getElementById('g-msg');
+  if(isCreator()){ m.className='msg ok'; m.textContent='У создателя безлимитный счёт — забирать нечего.'; return; }
+  const pot = u.gamePot||0;
+  if(!pot){ m.className='msg err'; m.textContent='Счёт пуст — сыграй партию, чтобы заработать рубли.'; return; }
+  u.balance = (u.balance||0)+pot; u.gamePot = 0; save(); updatePot();
+  m.className='msg ok'; m.textContent='Забрано '+fmt(pot)+' ₽ — теперь они на балансе. Баланс: '+fmt(u.balance)+' ₽.';
+});
+function drawGame(){
+  const gEl = document.getElementById('g-grid');
+  gEl.innerHTML='';
+  for(let r=0;r<GS;r++) for(let c=0;c<GS;c++){
+    const d=document.createElement('div'); d.className='gcell';
+    if(grid[r][c]){ d.style.background=grid[r][c]; d.classList.add('full'); }
+    else if(selPiece!=null && canPlace(hand[selPiece].shape,r,c)) d.classList.add('sel');
+    d.dataset.r=r; d.dataset.c=c;
+    gEl.appendChild(d);
+  }
+  const t = document.getElementById('g-tray');
+  t.innerHTML='';
+  hand.forEach((h,i)=>{
+    const p=document.createElement('div'); p.className='piece'+(selPiece===i?' on':'');
+    p.style.gridTemplateColumns = 'repeat('+h.shape[0].length+',auto)';
+    h.shape.forEach(row=>row.forEach(v=>{
+      const c=document.createElement('div'); c.className='pc';
+      if(v) c.style.background=h.color;
+      p.appendChild(c);
+    }));
+    p.addEventListener('click',()=>{ if(gOver) return; selPiece = (selPiece===i?null:i); drawGame(); });
+    t.appendChild(p);
+  });
+  document.getElementById('g-score').textContent = gScore;
+  document.getElementById('g-money').textContent = isCreator() ? '∞' : (playsLeft()>0?gScore+(me().premium?15:0):0);
+}
+document.getElementById('g-grid').addEventListener('click',e=>{
+  const c = e.target.closest('.gcell'); if(!c||selPiece==null) return;
+  const ok = placePiece(selPiece, +c.dataset.r, +c.dataset.c);
+  if(!ok) document.getElementById('g-msg').textContent='Сюда не помещается — попробуй другое место.';
+  else document.getElementById('g-msg').textContent='';
+});
+document.getElementById('g-restart').addEventListener('click',gameStart);
+
+/* ---------- стать продавцом ---------- */
+function renderSellerEntry(){
+  const u = me(); const sh = myShop();
+  const bal = u.balance||0;
+  document.getElementById('seller-days').textContent = isCreator() ? 'У создателя вход в продавцы бесплатный ✔' : 'Копилка: '+fmt(bal)+' ₽ из '+fmt(SELLER_FEE)+' ₽'+(bal>=SELLER_FEE?' — денег хватает! ✔':'');
+  const can = bal>=SELLER_FEE || isCreator();
+  const btn = document.getElementById('seller-enter');
+  const form = document.getElementById('seller-form');
+  if(sh){ btn.textContent='Ты уже продавец ✔'; btn.disabled=true; form.style.display='none'; }
+  else { btn.disabled=false; btn.textContent=isCreator()?'Зайти':'Заплатить '+fmt(SELLER_FEE)+' ₽'; form.style.display = can?'block':'none'; }
+}
+document.getElementById('seller-enter').addEventListener('click',()=>{
+  const u = me(); const sh = myShop();
+  if(sh) return;
+  if(!isCreator() && (u.balance||0)<SELLER_FEE){
+    const m=document.getElementById('shop-msg'); m.className='msg err';
+    m.textContent='Не хватает денег: нужно '+fmt(SELLER_FEE)+' ₽, а у тебя '+fmt(u.balance||0)+' ₽. Зарабатывай в Блок Басте!';
+    return;
+  }
+  document.getElementById('seller-form').style.display='block';
+});
+document.getElementById('shop-done').addEventListener('click',()=>{
+  const name = document.getElementById('shop-name').value.trim();
+  const m = document.getElementById('shop-msg');
+  if(!name){ m.className='msg err'; m.textContent='Впиши имя магазина.'; return; }
+  db.shops[db.session] = {name, type:document.getElementById('shop-type').value, crown:false, check:false, banned:false, balance:0};
+  const u2 = me();
+  if(!isCreator()){ u2.balance = (u2.balance||0)-SELLER_FEE; }
+  save(); go('sellercab');
+});
+
+/* ---------- кабинет продавца ---------- */
+function renderSellerCab(){
+  const sh = myShop(); if(!sh){ go('sellerentry'); return; }
+  document.getElementById('sc-title').innerHTML = esc(sh.name)+' <span class="crown">'+(sh.crown?'👑':'')+(sh.check?' ✔':'')+'</span>';
+  document.getElementById('sc-sub').textContent = sh.type+(sh.banned?' · магазин забанен':'');
+  document.getElementById('sc-balance').textContent = isCreator() ? 'Баланс: ∞' : 'Баланс: '+fmt(sh.balance)+' ₽';
+  document.getElementById('sc-balance-note').textContent = isCreator() ? 'У создателя безлимитный счёт — деньги не прибавляются.' : 'Деньги приходят, когда у тебя заказывают.';
+  document.getElementById('sc-newform').style.display='none';
+  document.getElementById('sc-goods').style.display='none';
+  renderMyGoods(); renderOrdersInto('sc-orders', true);
+  const modCard = document.getElementById('sc-modercard');
+  if(modCard){ modCard.style.display = isCreator() ? 'block' : 'none'; }
+  const ucbBtn = document.getElementById('sc-open-usercab');
+  if(ucbBtn){ ucbBtn.style.display = isCreator() ? 'block' : 'none'; }
+}
+document.getElementById('sc-new').addEventListener('click',()=>{
+  const f = document.getElementById('sc-newform');
+  f.style.display = f.style.display==='none'?'block':'none';
+  if(f.style.display==='block'){ f.scrollIntoView({behavior:'smooth',block:'start'}); }
+});
+document.getElementById('sc-mygoods').addEventListener('click',()=>{
+  const g = document.getElementById('sc-goods');
+  g.style.display = g.style.display==='none'?'block':'none';
+  renderMyGoods();
+});
+(function fillEmojis(){
+  const sel = document.getElementById('np-emoji');
+  EMOJIS.forEach(e=>{ const o=document.createElement('option'); o.value=e; o.textContent=e; sel.appendChild(o); });
+})();
+function publishProduct(){
+  const sh = myShop(); if(!sh) return;
+  const title = document.getElementById('np-title').value.trim();
+  const desc = document.getElementById('np-desc').value.trim();
+  const spec = document.getElementById('np-spec').value.trim();
+  const price = +document.getElementById('np-price').value;
+  const stock = +document.getElementById('np-stock').value;
+  const days = +document.getElementById('np-days').value;
+  const sale = document.getElementById('np-sale').value ? +document.getElementById('np-sale').value : null;
+  const m = document.getElementById('np-msg');
+  if(!title){ m.className='msg err'; m.textContent='Впиши название товара.'; return; }
+  if(!(price>=1 && price<=2000000)){ m.className='msg err'; m.textContent='Цена — число от 1 до 2 000 000 ₽.'; return; }
+  if(!(stock>=1 && stock<=1000)){ m.className='msg err'; m.textContent='На складе — от 1 до 1000 шт.'; return; }
+  if(!(days>=1 && days<=60)){ m.className='msg err'; m.textContent='Дней доставки: от 1 до 60.'; return; }
+  const foreign = days>25;
+  db.products.push({id:'p'+Date.now()+'_'+Math.floor(Math.random()*1e6), sellerNick:db.session,
+    emoji:document.getElementById('np-emoji').value, img:pickedImg, title, desc, spec, price, stock,
+    deliveryDays:days, foreign, saleDays:sale, createdAt:Date.now()});
+  save();
+  document.getElementById('np-title').value=''; document.getElementById('np-desc').value='';
+  document.getElementById('np-spec').value=''; document.getElementById('np-price').value='';
+  document.getElementById('np-stock').value=''; document.getElementById('np-days').value='';
+  document.getElementById('np-sale').value='';
+  pickedImg = null; const fl = document.getElementById('np-file'); if(fl) fl.value='';
+  m.className='msg ok';
+  m.textContent='Товар опубликован в ленте!'+(foreign?' Он отмечен «из-за рубежа».':'');
+  renderMyGoods();
+}
+document.getElementById('np-file').addEventListener('change',e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    const im = new Image();
+    im.onload = ()=>{
+      const max = 420; let w = im.width, h = im.height;
+      if(w > max || h > max){ const k = max/Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(im, 0, 0, w, h);
+      pickedImg = c.toDataURL('image/jpeg', 0.8);
+      const m = document.getElementById('np-msg'); m.className = 'msg ok'; m.textContent = 'Картинка загружена ✔';
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+});
+document.getElementById('np-publish').addEventListener('click',publishProduct);
+function renderMyGoods(){
+  const list = db.products.filter(p=>p.sellerNick===db.session && p.stock>0);
+  const box = document.getElementById('sc-goods-list');
+  if(!list.length){ box.innerHTML='<div class="note">Пока нет опубликованных товаров.</div>'; return; }
+  box.innerHTML = list.map(p=>{
+    const saleLeft = p.saleDays ? Math.max(0, Math.ceil((p.createdAt+p.saleDays*DAY - Date.now())/DAY)) : 0;
+    return '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eef1f6">'
+      +(p.img?'<img class="mypic" src="'+p.img+'">':'<div style="font-size:30px">'+p.emoji+'</div>')
+      +'<div style="flex:1"><div style="font-weight:700;font-size:14px">'+esc(p.title)+'</div>'
+      +'<div class="note">'+fmt(p.price)+' ₽ · на складе: '+p.stock+' шт · едет '+p.deliveryDays+' дн.'
+      +(p.foreign?' · 🌍':'')+(saleLeft?' · распродажа ещё '+saleLeft+' дн.':'')
+      +(p.banned?' · <span style="color:#c33;font-weight:700">🚫 забанен создателем</span>':'')+'</div></div></div>';
+  }).join('');
+}
+document.getElementById('sc-open-moder').addEventListener('click',()=>go('moder'));
+document.getElementById('sc-open-usercab').addEventListener('click',()=>go('usercab'));
+document.getElementById('sc-quit').addEventListener('click',()=>{
+  delete db.shops[db.session];
+  db.products = db.products.filter(p=>p.sellerNick!==db.session || p.sellerNick==='__system');
+  db.orders = db.orders.filter(o=>o.sellerNick!==db.session || o.sellerNick==='__system');
+  save();
+  const m=document.getElementById('sc-msg'); m.className='msg ok'; m.textContent='Ты снова обычный пользователь. Твой магазин закрыт.';
+  go('usercab');
+});
+
+/* ---------- заказы ---------- */
+function toNum(v){
+  if(typeof v === 'number') return v;
+  let s = String(v==null?'':v).trim().replace(/\s/g,'');
+  if(/^-?\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g,'');
+  else s = s.replace(',', '.');
+  const n = parseFloat(s);
+  return isFinite(n) ? n : NaN;
+}
+function effPrice(p){
+  const u = me();
+  const price = toNum(p.price);
+  if(!isFinite(price)) return p.price;
+  return (u && u.premium) ? Math.max(0, price-200) : price;
+}
+function renderProduct(){
+  const p = db.products.find(x=>x.id===currentProduct);
+  const box = document.getElementById('pr-body');
+  if(!p){ box.innerHTML='<div class="card">Товар не найден или закончился.</div>'; return; }
+  const sh = db.shops[p.sellerNick]||{};
+  const saleLeft = p.saleDays ? Math.max(0, Math.ceil((p.createdAt+p.saleDays*DAY - Date.now())/DAY)) : 0;
+  const eff = effPrice(p);
+  const u = me();
+  const canBuy = isCreator() || u.balance >= eff;
+  if(p.banned && !isCreator()){ box.innerHTML='<div class="card">🚫 Этот товар забанен создателем.</div>'; return; }
+  box.innerHTML =
+    '<div class="bigtile">'+tileHTML(p,'bigtile-img')+'</div>'
+    +'<h2 style="margin:12px 2px 4px;font-size:20px">'+esc(p.title)+'</h2>'
+    +'<div class="pricebig">'+(eff!==p.price?'<del>'+fmt(p.price)+' ₽</del>':'')+fmt(eff)+' ₽</div>'
+    +(eff!==p.price?'<div class="note" style="font-weight:700;color:#0a8f3c">Скидка Premium −200 ₽</div>':'')
+    +(p.foreign?'<div style="margin-top:8px"><span class="badge-abroad">🌍 из-за рубежа</span></div>':'')
+    +(saleLeft?'<div class="salebox">🔥 Распродажа! До конца: '+saleLeft+' дн. Когда срок истечёт, товар исчезнет с сайта.</div>':'')
+    +'<div class="note" style="margin-top:6px">На складе: '+p.stock+' шт · доставка: '+p.deliveryDays+' дн.</div>'
+    +'<div class="shoprow"><div class="avatar">'+esc((sh.name||'?')[0].toUpperCase())+'</div>'
+    +'<div>'+esc(sh.name||'')+' <span class="crown">'+(sh.crown?'👑':'')+(sh.check?' ✔':'')+'</span>'
+    +(sh.check?'<div class="note">официальный магазин</div>':'')+(sh.crown?'<div class="note">премиум-магазин</div>':'')+'</div></div>'
+    +'<div class="tabs"><button class="tab on" data-tab="desc">Описание</button><button class="tab" data-tab="spec">Характеристика</button></div>'
+    +'<div class="tabbody" id="pr-tab">'+esc(p.desc||'Описание пока не заполнено.')+'</div>'
+    +'<div id="pr-reviews"></div>'
+    +(p.banned?'<div class="note" style="color:#c33;font-weight:700">🚫 Товар забанен создателем — он скрыт из ленты.</div>':'')
+    +(isCreator()?'<button class="btn red" id="pr-ban" style="margin-top:10px">'+(p.banned?'✅ Разбанить товар':'🚫 Забанить товар')+'</button>':'')
+    +'<button class="orderbtn" id="pr-order" '+((canBuy && !p.banned)?'':'disabled')+'>'
+      +(p.banned?'Товар забанен':(canBuy?'Заказать · приедет через '+p.deliveryDays+' дн.':'Заказать · не хватает денег'))+'</button>';
+  box.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+    box.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    document.getElementById('pr-tab').textContent = t.dataset.tab==='desc'
+      ? (p.desc||'Описание пока не заполнено.') : (p.spec||'Характеристика пока не заполнена.');
+  }));
+  const banBtn = document.getElementById('pr-ban');
+  if(banBtn) banBtn.addEventListener('click',()=>{
+    p.banned = !p.banned; save();
+    go('main');
+  });
+  document.getElementById('pr-order').addEventListener('click',()=>placeOrder(p.id));
+  renderReviews(p);
+}
+function placeOrder(pid){
+  const p = db.products.find(x=>x.id===pid && x.stock>0);
+  if(!p){ alert('Товар закончился.'); go('main'); return; }
+  const u = me(); if(!u) return;
+  const eff = effPrice(p);
+  if(!isCreator() && u.balance < eff){
+    const btnEl = document.getElementById('pr-body') ? document.getElementById('pr-body').querySelector('.orderbtn') : null;
+    if(btnEl){
+      const m=document.createElement('div'); m.className='msg err';
+      m.textContent='Не хватает денег: нужно '+fmt(eff)+' ₽, а у тебя '+fmt(u.balance)+' ₽.';
+      btnEl.before(m);
+    }
+    return false;
+  }
+  const buyerNick = db.session;
+  const arr = new Date(); arr.setDate(arr.getDate()+p.deliveryDays); arr.setHours(18,0,0,0);
+  const sellerNick = p.sellerNick;
+  if(!isCreator()) u.balance -= eff;
+    const sh = db.shops[sellerNick];
+  if(sh) sh.balance = (sh.balance||0) + eff;
+  p.stock -= 1;
+  db.orders.push({id:'o'+Date.now()+'_'+Math.floor(Math.random()*1e6), buyerNick, sellerNick,
+    productId:p.id, emoji:p.emoji, title:p.title, shopName:(sh?sh.name:''), price:eff,
+    deliveryDays:p.deliveryDays, createdAt:Date.now(), arriveAt:arr.getTime(), status:'едет'});
+  save();
+  go(buyerNick===sellerNick ? 'sellercab' : 'usercab');
+}
+function renderOrdersInto(boxId, sellerView){
+  const u = me(); if(!u) return;
+  const list = db.orders.filter(o=>o.buyerNick===db.session).slice().reverse();
+  const box = document.getElementById(boxId);
+  if(!list.length){ box.innerHTML='<div class="note">Заказов пока нет. Загляни в ленту товаров!</div>'; return; }
+  box.innerHTML = list.map(o=>{
+    const arrived = Date.now() >= o.arriveAt;
+    const st = arrived ? 'done' : 'run';
+    const stTxt = arrived ? 'Приехал ✔' : 'Едет';
+    const d = new Date(o.arriveAt);
+    return '<div class="ticket">'
+      +'<div style="font-weight:800;font-size:15px">'+o.emoji+' '+esc(o.title)+'</div>'
+      +'<div class="note">Магазин: '+esc(o.shopName)+' · оплачено: '+fmt(o.price)+' ₽</div>'
+      +'<div class="note">Приедет: '+fmtDate(o.arriveAt)+' в 18:00</div>'
+      +'<div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+      +'<span class="tstat '+st+'">'+stTxt+'</span>'
+      +(!arrived?'<button class="mini warn" data-cancel="'+o.id+'">Отменить</button>':'')
+      +'</div></div>';
+  }).join('');
+  box.querySelectorAll('[data-cancel]').forEach(b=>b.addEventListener('click',()=>cancelOrder(b.dataset.cancel, boxId)));
+}
+function cancelOrder(oid, backTo){
+  const i = db.orders.findIndex(o=>o.id===oid && o.buyerNick===db.session);
+  if(i<0) return;
+  const o = db.orders[i];
+  const p = db.products.find(x=>x.id===o.productId);
+  if(p) p.stock += 1;
+  const u = me();
+  if(!isCreator()) u.balance = (u.balance||0) + o.price;
+  const sh = db.shops[o.sellerNick];
+  if(sh) sh.balance = Math.max(0,(sh.balance||0) - o.price);
+  db.orders.splice(i,1); save();
+  go(backTo==='sc-orders' ? 'sellercab' : 'usercab');
+}
+
+/* ---------- кабинет «Я» ---------- */
+function renderUserCab(){
+  const u = me(); if(!u) { go('main'); return; }
+  document.getElementById('uc-ava').textContent = db.session[0].toUpperCase();
+  document.getElementById('uc-nick').textContent = db.session;
+  document.getElementById('uc-info').textContent = 'Пол: '+u.gender+(u.creator?' · создатель':'');
+  document.getElementById('uc-balance').textContent = isCreator() ? 'Счёт: ∞ (безлимитный)' : 'Счёт: '+fmt(u.balance)+' ₽';
+  document.getElementById('uc-badges').textContent = (u.premium?'👑 Premium активен':'')+(isCreator()?' · можно ставить короны и галочки магазинам':'');
+  renderOrdersInto('uc-orders', false);
+  document.getElementById('uc-modercard').style.display = isCreator() ? 'block' : 'none';
+}
+document.getElementById('uc-open-moder').addEventListener('click',()=>go('moder'));
+document.getElementById('uc-logout').addEventListener('click',()=>{
+  db.session = null;
+  save();
+  renderRegister();
+  window.scrollTo(0,0);
+});
+
+/* ---------- отзывы ---------- */
+function renderReviews(p){
+  const box = document.getElementById('pr-reviews');
+  const list = db.reviews.filter(r=>r.productId===p.id).slice().reverse();
+  const u = me();
+  const noPrem = !u.premium;
+  box.innerHTML = '<div class="card" style="margin-top:12px"><h3>Отзывы</h3>'
+    +(u.premium?'<div class="note" style="color:#0a8f3c;font-weight:700">У тебя Premium — отзывы бесплатные ✔</div>'
+               :'<div class="note" style="color:#c33">Без Premium отзыв стоит 50 ₽ — спишутся со счёта.</div>')
+    +'<textarea class="f" id="rv-text" rows="2" maxlength="300" placeholder="Напиши отзыв…"></textarea>'
+    +'<button class="btn gray" id="rv-send" style="margin-top:8px">Оставить отзыв'+(noPrem?' (50 ₽)':'')+'</button>'
+    +'<div id="rv-list">'+(list.length?list.map(r=>'<div style="padding:8px 0;border-bottom:1px solid #eef1f6"><b>'+esc(r.nick)+'</b> <span class="note">'+esc(r.text)+'</span></div>').join(''):'<div class="note">Отзывов пока нет.</div>')+'</div></div>';
+  document.getElementById('rv-send').addEventListener('click',()=>{
+    const t = document.getElementById('rv-text').value.trim();
+    if(!t) return;
+    const me2 = me();
+    if(!me2.premium && me2.balance < 50){
+      document.getElementById('rv-text').insertAdjacentHTML('afterend','<div class="note" style="color:#c33;margin-top:6px">Не хватает 50 ₽ — отзыв не отправлен.</div>');
+      return;
+    }
+    if(!me2.premium) me2.balance -= 50;
+    db.reviews.push({productId:p.id, nick:db.session, text:t}); save();
+    renderProduct();
+  });
+}
+
+/* ---------- модерация ---------- */
+function renderModer(){
+  const shopBox = document.getElementById('mod-shops');
+  const userBox = document.getElementById('mod-users');
+  const shKeys = Object.keys(db.shops);
+  shopBox.innerHTML = shKeys.length?shKeys.map(k=>{
+    const s = db.shops[k];
+    const cnt = db.products.filter(p=>p.sellerNick===k).length;
+    return '<div class="modrow"><div class="nm">'+esc(s.name)+' <span class="crown">'+(s.crown?'👑':'')+(s.check?' ✔':'')+(s.banned?' 🚫':'')+'</span></div>'
+      +'<div class="modinfo">Владелец: '+esc(k)+' · товаров: '+cnt+' · касса: '+fmt(s.balance||0)+' ₽</div>'
+      +'<button class="mini'+(s.crown?' on':'')+'" data-crown="'+k+'">👑 корона</button>'
+      +'<button class="mini'+(s.check?' on':'')+'" data-check="'+k+'">✔ галочка</button>'
+      +'<button class="mini'+(s.banned?' warn':'')+'" data-banshop="'+k+'">'+(s.banned?'Разбанить':'Забанить')+'</button></div>';
+  }).join(''):'<div class="note">Магазинов нет.</div>';
+  const uKeys = Object.keys(db.users).filter(k=>k!=='__system');
+  userBox.innerHTML = uKeys.length?uKeys.map(k=>{
+    const u2 = db.users[k];
+    const info = 'Счёт: '+fmt(u2.balance||0)+' ₽ · Premium: '+(u2.premium?'да':'нет')+(u2.banned?' · 🚫 забанен':'');
+    const banBtn = u2.creator ? '' : '<button class="mini'+(u2.banned?' warn':'')+'" data-banuser="'+k+'">'+(u2.banned?'Разбанить':'Забанить')+'</button>';
+    return '<div class="modrow"><div class="nm">'+esc(k)+(u2.creator?' 🛡 создатель':'')+'</div>'
+      +'<div class="modinfo">'+info+'</div>'
+      +'<button class="mini'+(u2.premium?' on':'')+'" data-premium="'+k+'">👑 Premium</button>'
+      +'<button class="mini" data-gift="'+k+'">+1000 ₽</button>'
+      +banBtn+'</div>';
+  }).join(''):'<div class="note">Пользователей нет.</div>';
+  shopBox.querySelectorAll('[data-crown]').forEach(b=>b.addEventListener('click',()=>{ db.shops[b.dataset.crown].crown=!db.shops[b.dataset.crown].crown; save(); renderModer(); }));
+  shopBox.querySelectorAll('[data-check]').forEach(b=>b.addEventListener('click',()=>{ db.shops[b.dataset.check].check=!db.shops[b.dataset.check].check; save(); renderModer(); }));
+  shopBox.querySelectorAll('[data-banshop]').forEach(b=>b.addEventListener('click',()=>{ db.shops[b.dataset.banshop].banned=!db.shops[b.dataset.banshop].banned; save(); renderModer(); }));
+  userBox.querySelectorAll('[data-banuser]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.banuser; db.users[k].banned=!db.users[k].banned; save(); renderModer();
+    if(k===db.session && db.users[k].banned){ db.session=null; save(); renderRegister(); }
+  }));
+  userBox.querySelectorAll('[data-premium]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.premium; db.users[k].premium=!db.users[k].premium; save(); renderModer();
+  }));
+  userBox.querySelectorAll('[data-gift]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.gift; db.users[k].balance=(db.users[k].balance||0)+1000; save(); renderModer();
+  }));
+  const goodsBox = document.getElementById('mod-goods');
+  const pKeys = db.products.slice().reverse();
+  goodsBox.innerHTML = pKeys.length?pKeys.map(p=>{
+    const sh = db.shops[p.sellerNick]||{};
+    return '<div class="modrow"><div class="nm">'+(p.img?'<img class="mypic" src="'+p.img+'"> ':'<span style="font-size:18px">'+p.emoji+'</span> ')
+      +esc(p.title)+' <span class="note">'+esc(sh.name||'')+' · '+fmt(p.price)+' ₽</span>'+(p.banned?' <span style="color:#c33">🚫</span>':'')+'</div>'
+      +'<button class="mini'+(p.banned?' warn':'')+'" data-banp="'+p.id+'">'+(p.banned?'Разбанить':'Забанить')+'</button></div>';
+  }).join(''):'<div class="note">Товаров нет.</div>';
+  goodsBox.querySelectorAll('[data-banp]').forEach(b=>b.addEventListener('click',()=>{
+    const pr = db.products.find(x=>x.id===b.dataset.banp);
+    if(pr){ pr.banned = !pr.banned; save(); renderModer(); }
+  }));
+}
+
+/* ---------- навигация ---------- */
+document.getElementById('nav-home').addEventListener('click',()=>go('main'));
+document.getElementById('nav-me').addEventListener('click',()=>go(myShop()?'sellercab':'usercab'));
+
+/* ---------- старт ---------- */
+seed();
+if(db.session && db.users[db.session]){
+  if(db.users[db.session].banned){ db.session=null; save(); renderRegister(); }
+  else { dailyVisit(); save(); go('main'); }
+} else { renderRegister(); }
+cloudPull().then(()=>{
+  if(db.session && db.users[db.session] && !db.users[db.session].banned){ dailyVisit(); save(); go('main'); }
+  else if(!db.session || !db.users[db.session] || db.users[db.session].banned){ renderRegister(); }
+});
+</script>
+</body>
+</html>
